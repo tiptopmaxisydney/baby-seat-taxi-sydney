@@ -56,7 +56,10 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
     : 0;
   // Fare shown on the card (same numbers in both layouts).
   const fare = is_baby_seat_transfer ? babySeatFromFare : base_fee + surcharge_amount + tax + gov_levy + airport_toll;
-  const imageSrc = is_baby_seat_transfer ? "/images/booking/baby-seat-taxi.webp" : process.env.NEXT_PUBLIC_DEV_BUCKET_ROOT + vehicle_id.image;
+  // Baby Seat Transfer: the vehicle type's own image from Nexus when it has one (the built-in
+  // card carries the Sedan's image, so it keeps the baby-seat picture).
+  const ownBabySeatImage = is_baby_seat_transfer && vehicle_id?._id !== "baby_seat_transfer" && vehicle_id?.image;
+  const imageSrc = is_baby_seat_transfer && !ownBabySeatImage ? "/images/booking/baby-seat-taxi.webp" : process.env.NEXT_PUBLIC_DEV_BUCKET_ROOT + vehicle_id.image;
   const extras = !showBabyseatOption || is_baby_seat_transfer ? [] : [
     equipmentEligibility.allowsBabyseat && child_seat_charges != null && Number(max_babyseat ?? 2) > 0 ? "child seats" : null,
     equipmentEligibility.allowsBabycapsule && child_capsule_charges != null && Number(max_babycapsule ?? 2) > 0 ? "baby capsules" : null,

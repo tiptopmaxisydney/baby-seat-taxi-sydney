@@ -6,21 +6,18 @@ import { siteConfig } from "@/lib/siteConfig";
  * endpoint used by the wheelchair-taxi-sydney sibling site. It creates a
  * real `quote_booking` record and returns a priced fare breakdown.
  *
- * vehicleId/vehicleName come from GET /vehicle/active/vehicles. The value
- * below is a PLACEHOLDER — it has not been confirmed against the live
- * TipTop Ride vehicle list, unlike the wheelchair site's
- * "6a6de6c29989d8e2d2edff47" (Wheelchair Vehicle), which was verified.
- * Replace vehicleId with the correct baby-seat/family vehicle id before
- * this form goes live, or quote requests will be tagged with the wrong
- * vehicle. bookingTransferType intentionally avoids "airport_transfer":
+ * The vehicle is picked at submit time from GET /vehicle/active/vehicles
+ * (vehiclesUrl): the "Baby Seat Transfer" type staff set up in Nexus Pricing
+ * when the seats/passengers fit it, otherwise the smallest vehicle that
+ * fits the passengers (see pickQuoteVehicle in wcbBookingForm.ts). No ids
+ * are hard-coded. bookingTransferType intentionally avoids "airport_transfer":
  * the backend's pricing step reads `arrival_date` instead of
  * `scheduled_date` for that type, and this form only collects one date field.
  */
 export const wcbConfig = {
   apiUrl: "https://nexus1.tiptopride.com.au:3000/booking/web/quote",
   googleApiKey: siteConfig.googleMapsApiKey,
-  vehicleId: "REPLACE_WITH_BABY_SEAT_VEHICLE_ID",
-  vehicleName: "Baby Seat Vehicle",
+  vehiclesUrl: "https://nexus1.tiptopride.com.au:3000/vehicle/active/vehicles",
   bookingTransferType: "baby_seat_transfer",
   paymentMethod: "invoice",
   countryCode: "+61",

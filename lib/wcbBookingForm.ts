@@ -34,14 +34,54 @@ type WCBMessages = {
 export type WCBConfig = {
   apiUrl: string;
   googleApiKey: string;
-  vehicleId: string;
-  vehicleName: string;
+  vehiclesUrl: string;
   bookingTransferType: string;
   paymentMethod: string;
   countryCode: string;
   places: WCBPlaces;
   messages: WCBMessages;
 };
+
+type ActiveVehicle = {
+  _id: string;
+  vehicle_type?: string;
+  passenger?: number | null;
+  is_wheelchair_vehicle?: boolean;
+  is_baby_seat_transfer?: boolean;
+};
+
+const BABY_SEAT_TRANSFER_MAX_SEATS = 2;
+let activeVehiclesPromise: Promise<ActiveVehicle[]> | null = null;
+
+function loadActiveVehicles(url: string): Promise<ActiveVehicle[]> {
+  if (!activeVehiclesPromise) {
+    activeVehiclesPromise = fetch(url)
+      .then((r) => r.json())
+      .then((body) => (Array.isArray(body?.data) ? body.data.filter(Boolean) : []))
+      .catch(() => {
+        activeVehiclesPromise = null; // try again on the next submit
+        return [];
+      });
+  }
+  return activeVehiclesPromise;
+}
+
+// Which vehicle the quote is for: the Baby Seat Transfer type (from Nexus Pricing) when the
+// seats and passengers fit it, else the smallest ordinary vehicle that seats everyone. The
+// seat counters on the request make sure only drivers with seats fitted get the job.
+export function pickQuoteVehicle(vehicles: ActiveVehicle[], passengers: number, seats: number):
+  { vehicle_id: string; vehicle_name: string; baby_seat_transfer?: boolean } | null {
+  const babySeat = vehicles.find((v) => v.is_baby_seat_transfer);
+  const capacity = Number(babySeat?.passenger) || 4;
+  if (babySeat && seats >= 1 && seats <= BABY_SEAT_TRANSFER_MAX_SEATS && passengers <= Math.max(1, capacity - seats)) {
+    return { vehicle_id: babySeat._id, vehicle_name: babySeat.vehicle_type || "Baby Seat Transfer", baby_seat_transfer: true };
+  }
+  const ordinary = vehicles
+    .filter((v) => !v.is_baby_seat_transfer && !v.is_wheelchair_vehicle && !/wheel ?chair/i.test(v.vehicle_type || ""))
+    .sort((a, b) => (Number(a.passenger) || 0) - (Number(b.passenger) || 0));
+  const fits = ordinary.find((v) => (Number(v.passenger) || 0) >= passengers) ?? ordinary[ordinary.length - 1];
+  return fits ? { vehicle_id: fits._id, vehicle_name: fits.vehicle_type || "Vehicle" } : null;
+}
 
 const REQUIRED_STEPS: string[][] = [
   ["tripType", "pickupAddress", "dropoffAddress", "onewayDateTime", "returnDateTime"],
@@ -719,8 +759,6 @@ export function attachBookingForm(form: HTMLFormElement, config: WCBConfig): () 
       stops: [] as unknown[],
       scheduled_date: toEpochMs(data.get("onewayDateTime")),
       booking_type: "schedule",
-      vehicle_id: config.vehicleId,
-      vehicle_name: config.vehicleName,
       payment_method: config.paymentMethod,
       notes,
       flight_number: "",
@@ -758,11 +796,16 @@ export function attachBookingForm(form: HTMLFormElement, config: WCBConfig): () 
         : {}),
     };
 
-    fetch(config.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
+    loadActiveVehicles(config.vehiclesUrl)
+      .then((vehicles) => {
+        const vehicle = pickQuoteVehicle(vehicles, payload.passenger, noOfChildSeat + noOfChildCapsule);
+        if (!vehicle) throw new Error(config.messages.error);
+        return fetch(config.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, ...vehicle }),
+        });
+      })
       .then((response) =>
         response.json().then((body) => {
           if (!response.ok) throw new Error(body.message || config.messages.error);
