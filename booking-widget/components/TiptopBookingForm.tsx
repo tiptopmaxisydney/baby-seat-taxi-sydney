@@ -7,7 +7,8 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { setStripeKey } from "@/booking-widget/utils/stripeKey";
 import Image from "next/image";
 import BookingWizard from "@/booking-widget/components/BookingWizard";
-import { Form, message, Spin, Modal } from "antd";
+import { Form, message, Modal } from "antd";
+import BookingProgressOverlay from "./BookingProgressOverlay";
 import henceforthApi, { country, DomesticAirportAddress, InternationalAirportAddress, MohaliAirportAddress } from "@/booking-widget/utils/api";
 import {
   IVehicleDetails,
@@ -432,7 +433,9 @@ export default function TiptopBookingForm() {
 
   return (
     <Fragment>
-      <Spin spinning={loadingSubmit}>
+      {/* Centre-screen "Booking your ride…" while the booking is saved and payment is prepared. */}
+      <BookingProgressOverlay open={loadingSubmit} />
+      <div>
         <div id="top-booking-form">
           <Form
             form={form}
@@ -469,7 +472,7 @@ export default function TiptopBookingForm() {
             ) : null}
           </Form>
         </div>
-      </Spin>
+      </div>
 
       <Modal
         centered
