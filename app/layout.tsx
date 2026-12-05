@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { appQrSvg, getAppPromo } from "@/lib/appPromo";
+import { AppPromoProvider } from "@/components/app-promo/AppPromoProvider";
+import AppPromoMobileBar from "@/components/app-promo/AppPromoMobileBar";
+import "@/components/app-promo/app-promo.css";
 import { Poppins, Roboto } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import "./globals.css";
@@ -101,7 +105,9 @@ const websiteSchema = {
   inLanguage: "en-AU",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // App promotion settings from Nexus (cached 5 min) + the desktop QR code, shared by every placement.
+  const [appPromo, appQr] = await Promise.all([getAppPromo(), appQrSvg()]);
   return (
     <html lang="en-AU" className={`${poppins.variable} ${roboto.variable}`}>
       <head>
@@ -116,11 +122,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body id="top">
         <AntdRegistry>
-          <AttributionTracker />
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <StickyCta />
+          <AppPromoProvider cfg={appPromo} qrSvg={appQr}>
+            <AttributionTracker />
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <StickyCta />
+            <AppPromoMobileBar />
+          </AppPromoProvider>
         </AntdRegistry>
       </body>
     </html>
