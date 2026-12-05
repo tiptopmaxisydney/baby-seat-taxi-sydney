@@ -65,6 +65,7 @@ export const babySeatFare = (
     (seats * (Number(vehicle.child_seat_charges) || 0) + capsules * (Number(vehicle.child_capsule_charges) || 0)) * legs;
   const baseFee = Number(vehicle.base_fee) || 0;
   const airportToll = Number(vehicle.airport_toll) || 0;
-  const gst = (baseFee + equipment + airportToll) * ((Number(vehicle.tax_percentage) || 0) / 100);
+  // GST is on the fare + seats only, not the Airport Access Fee (same as the server).
+  const gst = (baseFee + equipment) * ((Number(vehicle.tax_percentage) || 0) / 100);
   return baseFee + (Number(vehicle.gov_levy) || 0) + airportToll + (Number(vehicle.surcharge_amount) || 0) + gst + equipment;
 };
