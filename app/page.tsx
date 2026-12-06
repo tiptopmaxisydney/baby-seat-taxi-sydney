@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import AppPromoBanner from "@/components/app-promo/AppPromoBanner";
 import AppPromoSection from "@/components/app-promo/AppPromoSection";
 import Image from "next/image";
 import Link from "next/link";
@@ -57,7 +56,6 @@ export default async function Home() {
       <link rel="preload" href="/images/Baby-Seat-Finall-Logo.webp" as="image" fetchPriority="high" />
 
       <Hero />
-      <AppPromoBanner />
 
       <section className="wt-section on-dark">
         <div className="container">
