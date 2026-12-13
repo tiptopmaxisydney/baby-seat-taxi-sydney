@@ -3,6 +3,8 @@ import { appQrSvg, getAppPromo } from "@/lib/appPromo";
 import { AppPromoProvider } from "@/components/app-promo/AppPromoProvider";
 import AppPromoMobileBar from "@/components/app-promo/AppPromoMobileBar";
 import "@/components/app-promo/app-promo.css";
+import "@/components/web-chat/web-chat.css";
+import WebChat from "@/components/web-chat/WebChat";
 import { Poppins, Roboto } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import "./globals.css";
@@ -130,6 +132,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <StickyCta />
             <AppPromoMobileBar />
           </AppPromoProvider>
+          <WebChat site="babyseat" brand="Baby Seat Taxi Sydney" side="left" />
         </AntdRegistry>
       </body>
     </html>
