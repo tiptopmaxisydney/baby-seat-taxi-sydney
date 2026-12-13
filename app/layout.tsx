@@ -132,7 +132,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <StickyCta />
             <AppPromoMobileBar />
           </AppPromoProvider>
-          <WebChat site="babyseat" brand="Baby Seat Taxi Sydney" side="left" />
+          <WebChat site="babyseat" brand="Baby Seat Taxi Sydney" />
         </AntdRegistry>
       </body>
     </html>
