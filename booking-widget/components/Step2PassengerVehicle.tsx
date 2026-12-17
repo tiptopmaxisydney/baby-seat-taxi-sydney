@@ -17,6 +17,7 @@ import { IVehicleDetails } from "@/booking-widget/interfaces/createBooking";
 import { Checkbox, DatePicker, Form, FormInstance, Input, Select } from "antd";
 import { useEffect } from "react";
 import VehicleCard from "./VehicleCard";
+import WheelchairTypePicker from "./WheelchairTypePicker";
 import BabySeatTransferPanel from "./BabySeatTransferPanel";
 import { getVehicleEquipmentEligibility } from "@/booking-widget/utils/vehicleEquipmentMatrix";
 import { BabySeatItem } from "@/booking-widget/utils/babySeatTransfer";
@@ -50,6 +51,9 @@ interface Step2PassengerVehicleProps {
   luggageError: boolean;
   // Same for child seats / baby capsules / wheelchairs.
   specialError: boolean;
+  // Wheelchairs chosen but no wheelchair type picked.
+  wheelchairTypeError: boolean;
+  onWheelchairTypePicked: () => void;
 }
 
 /** Which special-requirement counters this vehicle offers (only those must be answered). */
@@ -87,6 +91,8 @@ const Step2PassengerVehicle: React.FC<Step2PassengerVehicleProps> = ({
   onBabySeatItemsChange,
   luggageError,
   specialError,
+  wheelchairTypeError,
+  onWheelchairTypePicked,
 }) => {
   const isBabySeatTransfer = !!vehicleInfo?.is_baby_seat_transfer;
   const effectiveMaxHandbags = Number(vehicleInfo?.handbags);
@@ -337,6 +343,14 @@ const Step2PassengerVehicle: React.FC<Step2PassengerVehicleProps> = ({
                 <Checkbox checked={noSpecial} onChange={(e) => toggleNoSpecial(e.target.checked)} />
                 No child seats, baby capsules or wheelchairs needed
               </label>
+              {showWheelchair && !noSpecial && Number(chairValue) > 0 && (
+                <WheelchairTypePicker
+                  form2={form2}
+                  wheelchairCount={Number(chairValue)}
+                  error={wheelchairTypeError}
+                  onPicked={onWheelchairTypePicked}
+                />
+              )}
               {showSpecialError && (
                 <p role="alert" className="mb-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
                   {SPECIAL_REQUIRED_MESSAGE}
