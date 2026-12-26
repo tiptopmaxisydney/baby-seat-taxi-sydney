@@ -308,6 +308,7 @@ export const footerLinks = [
   { label: "Home", href: "/" },
   { label: "Company", href: "/baby-seat-taxi-company-in-sydney/" },
   { label: "Blog", href: "/baby-seat-taxi-sydney-blog/" },
+  { label: "Sydney Events", href: "/events" },
   { label: "FAQ's", href: "/faqs/" },
   { label: "Contact Us", href: "/baby-seat-taxi-sydney-contact-details/" },
 ];
