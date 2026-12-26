@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/siteConfig";
 import { getServicePages } from "@/lib/servicePages";
 import { getBlogPosts } from "@/lib/blogPosts";
 import { guidePages } from "@/lib/guides";
+import { getEventPages, isEventIndexable, isUpcoming } from "@/lib/events";
 import { consolidatedPages } from "@/lib/redirects";
 
 const redirected = new Set(consolidatedPages.map((p) => p.from));
@@ -24,7 +25,7 @@ const staticRoutes: { path: string; priority: number; changeFrequency: MetadataR
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  const [servicePages, blogPosts] = await Promise.all([getServicePages(), getBlogPosts()]);
+  const [servicePages, blogPosts, events] = await Promise.all([getServicePages(), getBlogPosts(), getEventPages()]);
 
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${siteConfig.url}${route.path}`,
@@ -54,5 +55,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...guideEntries, ...serviceEntries, ...blogEntries];
+  const eventEntries: MetadataRoute.Sitemap = [
+    ...(events.some((e) => isUpcoming(e)) ? [{ url: `${siteConfig.url}/events`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
+    ...events.filter((e) => isEventIndexable(e)).map((e) => ({
+      url: `${siteConfig.url}/events/${e.slug}`,
+      ...(e.updatedAt ? { lastModified: new Date(e.updatedAt) } : {}),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+  ];
+
+  return [...staticEntries, ...guideEntries, ...serviceEntries, ...blogEntries, ...eventEntries];
 }
